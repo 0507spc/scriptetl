@@ -1,0 +1,32 @@
+.mobile-tabs {
+  display: none;
+  flex: 0 0 auto;
+  align-items: stretch;
+  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1px solid var(--separator);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.mobile-tabs__item {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px 5px;
+  color: var(--label-tertiary);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.mobile-tabs__item span {
+  font-size: 10px;
+  font-weight: 590;
+  letter-spacing: 0.01em;
+}
+
+.mobile-tabs__item.is-active {
+  color: var(--accent);
+}

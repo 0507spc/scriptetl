@@ -1,0 +1,5 @@
+.field-path-picker__empty {
+  font-size: var(--text-caption);
+  color: var(--label-secondary);
+  line-height: 1.45;
+}

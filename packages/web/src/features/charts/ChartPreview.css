@@ -1,0 +1,19 @@
+.chart-preview {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+  color: var(--label);
+}
+
+.chart-preview__label {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  fill: var(--label-secondary);
+}
+
+.chart-preview__value {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  fill: var(--label);
+}

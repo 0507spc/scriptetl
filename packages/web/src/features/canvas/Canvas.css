@@ -1,0 +1,44 @@
+.canvas {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  padding: var(--space-2);
+  gap: 0;
+}
+
+/* Drop indicator ---------------------------------------------------- */
+
+.canvas__drop {
+  height: 10px;
+  flex: 0 0 auto;
+  position: relative;
+  border-radius: var(--radius-full);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.canvas__drop::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.canvas__drop.is-active::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.canvas__drop.is-active {
+  background: var(--accent-soft);
+}

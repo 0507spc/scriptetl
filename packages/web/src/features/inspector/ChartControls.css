@@ -1,0 +1,40 @@
+
+.chart-controls__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.chart-controls__hint {
+  font-size: var(--text-caption);
+  color: var(--label-secondary);
+  line-height: 1.45;
+}
+
+.chart-controls__palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chart-controls__swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.chart-controls__swatch input[type='color'] {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.chart-controls__swatch span {
+  font-size: 10px;
+  color: var(--label-tertiary);
+}

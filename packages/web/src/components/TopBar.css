@@ -1,0 +1,122 @@
+.topbar {
+  height: var(--topbar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
+  padding-left: max(var(--space-4), env(safe-area-inset-left));
+  padding-right: max(var(--space-4), env(safe-area-inset-right));
+  background: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--separator);
+  position: sticky;
+  top: 0;
+  z-index: var(--z-panel);
+  flex: 0 0 auto;
+}
+
+.topbar__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--label);
+  text-decoration: none;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  font-size: var(--text-subheadline);
+  flex: 0 0 auto;
+}
+
+.topbar__brand:hover {
+  text-decoration: none;
+}
+
+.topbar__mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.topbar__brand-text {
+  white-space: nowrap;
+}
+
+.topbar__divider {
+  color: var(--label-tertiary);
+  display: inline-flex;
+}
+
+.topbar__project {
+  font-size: var(--text-subheadline);
+  font-weight: 500;
+  color: var(--label-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  max-width: 220px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 3px 6px;
+  margin-left: -6px;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.topbar__project:hover {
+  background: var(--bg-hover);
+}
+
+.topbar__project:focus {
+  outline: none;
+  background: var(--bg-elevated);
+  border-color: var(--accent);
+  color: var(--label);
+}
+
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
+
+@media (max-width: 720px) {
+  .topbar__brand-text {
+    display: none;
+  }
+
+  .topbar {
+    gap: var(--space-2);
+    padding: 0 var(--space-3);
+  }
+}
+
+.topbar__save {
+  font-size: var(--text-caption);
+  color: var(--label-tertiary);
+  white-space: nowrap;
+}
+
+.topbar__save--saved {
+  color: var(--success);
+}
+
+.topbar__save--error {
+  color: var(--danger);
+}

@@ -1,0 +1,18 @@
+
+.table-preview {
+  display: block;
+  max-width: 100%;
+}
+
+.table-preview__cell {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--label);
+}
+
+.table-preview__head {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--label-secondary);
+}

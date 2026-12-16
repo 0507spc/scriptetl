@@ -1,0 +1,62 @@
+.transform-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.transform-editor__empty {
+  font-size: var(--text-caption);
+  color: var(--label-secondary);
+  line-height: 1.45;
+  padding: var(--space-1) 0 var(--space-2);
+}
+
+.transform-editor__rule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--bg-grouped);
+  border: 1px solid var(--border-subtle);
+}
+
+.transform-editor__rule-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.transform-editor__rule-head .select {
+  flex: 1 1 auto;
+}
+
+.transform-editor__remove {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-sm);
+  color: var(--label-tertiary);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.transform-editor__remove:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.transform-editor__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.transform-editor input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+}

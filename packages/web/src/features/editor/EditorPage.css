@@ -1,0 +1,274 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* Editor grid -------------------------------------------------------- */
+
+.editor {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--panel-left-width) minmax(0, 1fr) var(--panel-right-width);
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.editor__side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.editor__side-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--separator);
+  flex: 0 0 auto;
+}
+
+.editor__side-title {
+  font-size: var(--text-subheadline);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.editor__canvas {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg-grouped);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.editor__canvas-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  background-image: radial-gradient(circle at 1px 1px, var(--separator) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+.editor__canvas-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-top: 1px solid var(--separator);
+  background: color-mix(in srgb, var(--bg-elevated) 70%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.editor__code-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.editor__code-hint {
+  font-size: var(--text-caption);
+  color: var(--label-secondary);
+  line-height: 1.45;
+}
+
+.editor__side-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.editor__preview-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--label-tertiary);
+  font-size: var(--text-footnote);
+  text-align: center;
+  padding: var(--space-4);
+  pointer-events: none;
+}
+
+/* Widget frame ------------------------------------------------------ */
+
+.widget-frame {
+  display: grid;
+  place-items: center;
+}
+
+.widget-frame__surface {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  transition:
+    width var(--duration-base) var(--ease-out),
+    height var(--duration-base) var(--ease-out),
+    border-radius var(--duration-base) var(--ease-out);
+}
+
+.widget-frame__surface--light {
+  background: linear-gradient(160deg, #ffffff 0%, #f4f4f8 100%);
+  color: #1c1c1e;
+}
+
+.widget-frame__surface--dark {
+  background: linear-gradient(160deg, #2c2c2e 0%, #1c1c1e 100%);
+  color: #ffffff;
+}
+
+/* Responsive -------------------------------------------------------- */
+
+/* ─────────────────────────────────────────────────────────────────────
+   Narrow screens
+   ───────────────────────────────────────────────────────────────────── */
+
+/* Two columns: the source and the canvas. The inspector becomes a sheet
+   that slides in, because there is no room for a third column. */
+@media (max-width: 1080px) {
+  .editor {
+    grid-template-columns: var(--panel-left-width) minmax(0, 1fr);
+  }
+
+  .editor__side--right.is-sheet {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(400px, 92vw);
+    z-index: var(--z-overlay);
+    border-radius: 0;
+    border-left: 1px solid var(--separator);
+    box-shadow: var(--shadow-lg);
+    transform: translateX(101%);
+    visibility: hidden;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      visibility 0s linear var(--duration-base);
+  }
+
+  .editor__side--right.is-sheet.is-open {
+    transform: translateX(0);
+    visibility: visible;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      visibility 0s;
+  }
+
+  .editor__sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-overlay) - 1);
+    background: var(--bg-overlay);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    animation: sheet-fade var(--duration-base) var(--ease-out);
+  }
+}
+
+/* One column: the tab bar switches between the source and the canvas. */
+@media (max-width: 780px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    padding: var(--space-2);
+    gap: var(--space-2);
+  }
+
+  /* Only the source pane is hidden when the canvas is showing. */
+  .editor--mobile-canvas .editor__side--left,
+  .editor--mobile-design .editor__side--left {
+    display: none;
+  }
+
+  .editor--mobile-source .editor__canvas {
+    display: none;
+  }
+
+  .editor__side {
+    border-radius: var(--radius-md);
+  }
+
+  .editor__side--right.is-sheet {
+    width: 100%;
+  }
+
+  .mobile-tabs {
+    display: flex;
+  }
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.editor__sheet-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: var(--label-secondary);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.editor__sheet-close:hover {
+  background: var(--bg-hover);
+  color: var(--label);
+}
+
+.editor__hint {
+  font-size: var(--text-caption);
+  color: var(--label-tertiary);
+  white-space: nowrap;
+}
+
+.editor__hint kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  color: var(--label-secondary);
+}
+
+@media (max-width: 900px) {
+  .editor__hint {
+    display: none;
+  }
+}

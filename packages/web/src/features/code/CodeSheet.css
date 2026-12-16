@@ -1,0 +1,126 @@
+.code-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.code-sheet__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-overlay);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: code-sheet-fade var(--duration-base) var(--ease-out);
+}
+
+.code-sheet__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(920px, 100%);
+  margin: var(--space-6) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: code-sheet-rise var(--duration-slow) var(--ease-out);
+}
+
+.code-sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--separator);
+  flex: 0 0 auto;
+}
+
+.code-sheet__titles {
+  min-width: 0;
+}
+
+.code-sheet__title {
+  font-size: var(--text-headline);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.code-sheet__subtitle {
+  font-size: var(--text-caption);
+  color: var(--label-secondary);
+  font-family: var(--font-mono);
+}
+
+.code-sheet__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
+
+.code-sheet__close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--label-secondary);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.code-sheet__close:hover {
+  background: var(--bg-hover);
+  color: var(--label);
+}
+
+.code-sheet__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.code-sheet__footer {
+  flex: 0 0 auto;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--separator);
+  background: var(--bg-grouped);
+}
+
+.code-sheet__footer p {
+  font-size: var(--text-caption);
+  color: var(--label-secondary);
+  line-height: 1.45;
+}
+
+@keyframes code-sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes code-sheet-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+
+@media (max-width: 720px) {
+  .code-sheet__panel {
+    margin: 0;
+    border-radius: 0;
+    border: none;
+  }
+
+  .code-sheet__header {
+    flex-wrap: wrap;
+  }
+}

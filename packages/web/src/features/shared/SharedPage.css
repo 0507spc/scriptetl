@@ -1,0 +1,109 @@
+.shared {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.shared__header {
+  height: var(--topbar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid var(--separator);
+  background: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.shared__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 650;
+  font-size: var(--text-subheadline);
+}
+
+.shared__mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.shared__main {
+  flex: 1 1 auto;
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-5) var(--space-12);
+}
+
+.shared__title {
+  font-size: var(--text-title1);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-bottom: var(--space-6);
+}
+
+.shared__grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.shared__preview {
+  display: grid;
+  place-items: start center;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--bg-grouped);
+  border: 1px solid var(--border-subtle);
+}
+
+.shared__canvas {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.shared__code {
+  min-width: 0;
+}
+
+.shared__section-title {
+  font-size: var(--text-subheadline);
+  font-weight: 650;
+  margin-bottom: var(--space-3);
+}
+
+.shared__pre {
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--bg-code);
+  color: var(--label-code);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow: auto;
+  max-height: 70vh;
+  white-space: pre;
+}
+
+.shared__loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-8);
+}
+
+@media (max-width: 860px) {
+  .shared__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

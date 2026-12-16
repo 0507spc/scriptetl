@@ -1,0 +1,166 @@
+.source-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  position: relative;
+}
+
+.source-panel__tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--separator);
+  flex: 0 0 auto;
+}
+
+.source-panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--space-4) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.source-panel__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--text-footnote);
+  line-height: 1.4;
+}
+
+.source-panel__error svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.source-panel__warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+}
+
+.source-panel__warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-caption);
+  color: var(--warning);
+  line-height: 1.4;
+}
+
+.source-panel__warning svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+/* Whole-panel drop target for local files. */
+.source-panel__drop {
+  position: absolute;
+  inset: var(--space-2);
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  z-index: 2;
+}
+
+.source-panel__drop.is-active {
+  opacity: 1;
+}
+
+/* The list of sources ------------------------------------------------ */
+
+.source-panel__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--separator);
+  flex: 0 0 auto;
+}
+
+.source-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--fill-tertiary);
+  color: var(--label-secondary);
+  font-size: var(--text-caption);
+  max-width: 180px;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.source-tab:hover {
+  background: var(--fill-secondary);
+  color: var(--label);
+}
+
+.source-tab.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.source-tab__key {
+  font-family: var(--font-mono);
+  font-weight: 620;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-tab__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+.source-tab__error {
+  display: inline-flex;
+  color: var(--danger);
+}
+
+.source-tab__remove {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: var(--label-tertiary);
+  flex: 0 0 auto;
+}
+
+.source-tab__remove:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.source-tab--add {
+  color: var(--label-tertiary);
+}
+
+.source-panel__empty {
+  font-size: var(--text-footnote);
+  color: var(--label-secondary);
+}

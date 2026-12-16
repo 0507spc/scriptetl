@@ -1,0 +1,18 @@
+.drag-overlay {
+  position: fixed;
+  z-index: var(--z-toast);
+  pointer-events: none;
+  transform: translate(-50%, -140%);
+}
+
+.drag-overlay__chip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: #fff;
+  font-size: var(--text-caption);
+  font-weight: 620;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+}

@@ -1,0 +1,86 @@
+.code-view {
+  display: flex;
+  align-items: stretch;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  background: var(--bg-code);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.code-view__gutter {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 0;
+  background: color-mix(in srgb, var(--bg-code) 92%, black);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  user-select: none;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.code-view__line-number {
+  display: block;
+  padding: 0 12px 0 14px;
+  text-align: right;
+  color: rgba(235, 235, 245, 0.28);
+  min-width: 44px;
+}
+
+.code-view__code {
+  margin: 0;
+  padding: 14px 18px;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--label-code);
+  tab-size: 2;
+}
+
+.code-view__code code {
+  font: inherit;
+  white-space: pre;
+}
+
+/* Tokens ------------------------------------------------------------ */
+
+.tok--keyword {
+  color: #ff7ab2;
+}
+
+.tok--string {
+  color: #ff9e64;
+}
+
+.tok--number {
+  color: #d0bf69;
+}
+
+.tok--comment {
+  color: #7f8c98;
+  font-style: italic;
+}
+
+.tok--function {
+  color: #78c2b3;
+}
+
+.tok--builtin {
+  color: #82aaff;
+}
+
+.tok--property {
+  color: #addb67;
+}
+
+.tok--operator {
+  color: #89ddff;
+}
+
+.tok--punctuation {
+  color: #c3c3c9;
+}

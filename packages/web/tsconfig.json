@@ -1,0 +1,38 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "jsx": "react-jsx",
+    "types": [
+      "vite/client"
+    ],
+    "allowImportingTsExtensions": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@scriptetl/shared": [
+        "../shared/src/index.ts"
+      ],
+      "@scriptetl/etl": [
+        "../etl/src/index.ts"
+      ],
+      "@scriptetl/etl/codegen": [
+        "../etl/src/codegen/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "vite.config.ts",
+    "test/**/*.ts",
+    "test/**/*.tsx"
+  ]
+}
