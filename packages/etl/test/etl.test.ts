@@ -8,7 +8,7 @@ import { parseCsvPayload } from '../src/parse/csv.js'
 import { parseHtmlPayload } from '../src/parse/html.js'
 import { parseJsonPayload } from '../src/parse/json.js'
 import { parseTextPayload } from '../src/parse/text.js'
-import { getAtPath, hasPath, setAtPath } from '../src/paths.js'
+import { getAtPath, getAtPathScoped, hasPath, setAtPath } from '../src/paths.js'
 import { applyTransforms, formatDate, renderTemplate } from '../src/transform.js'
 import type { TransformRule } from '@scriptetl/shared'
 
@@ -19,6 +19,9 @@ describe('paths', () => {
     expect(getAtPath(data, 'user.name')).toBe('Ada')
     expect(getAtPath(data, 'user.tags.1')).toBe('y')
     expect(getAtPath(data, 'missing.path')).toBeUndefined()
+    expect(getAtPathScoped(data, 'user.name')).toBe('Ada')
+    expect(getAtPathScoped(data, 'source.user.name', 'source')).toBe('Ada')
+    expect(getAtPathScoped(data, 'legacy.user.name', 'source')).toBe('Ada')
   })
 
   it('reports path existence', () => {

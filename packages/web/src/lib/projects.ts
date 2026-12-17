@@ -41,10 +41,12 @@ export async function createProject(input: ProjectInput): Promise<ProjectSummary
 export async function updateProject(
   id: string,
   input: Partial<ProjectInput>,
+  options: { keepalive?: boolean } = {},
 ): Promise<ProjectSummary> {
   const response = await apiRequest<{ project: ProjectSummary }>(`/api/projects/${id}`, {
     method: 'PUT',
     body: input,
+    ...(options.keepalive ? { keepalive: true } : {}),
   })
   return response.project
 }

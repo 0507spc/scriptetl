@@ -64,6 +64,50 @@ describe('the chart preview', () => {
     expect(labels).toEqual(['Mon', 'Tue', 'Wed'])
   })
 
+  it('plots a plain array of values', () => {
+    const { container } = render(
+      <ChartPreview element={chart({ labelField: '', valueField: '' })} records={[3, 7, 5]} />,
+    )
+
+    // Three bars plus the axis.
+    expect(container.querySelectorAll('svg > rect')).toHaveLength(4)
+  })
+
+  it('reads fields saved with the source namespace', () => {
+    const { container } = render(
+      <ChartPreview
+        element={chart({
+          recordsSource: 'test',
+          labelField: 'test.name',
+          valueField: 'test.score',
+        })}
+        records={RECORDS}
+      />,
+    )
+
+    const labels = [...container.querySelectorAll('text')].map((node) => node.textContent)
+    expect(labels).toEqual(['Mon', 'Tue', 'Wed'])
+  })
+
+  it('reads fields saved with the source and records field prefixes', () => {
+    const { container } = render(
+      <ChartPreview
+        element={chart({
+          recordsSource: 'test',
+          recordsField: 'items',
+          labelField: 'test.items.name',
+          valueField: 'test.items.score',
+        })}
+        records={RECORDS}
+      />,
+    )
+
+    const labels = [...container.querySelectorAll('text')].map((node) => node.textContent)
+    expect(labels).toEqual(['Mon', 'Tue', 'Wed'])
+    // Three bars plus the axis.
+    expect(container.querySelectorAll('svg > rect')).toHaveLength(4)
+  })
+
   it('draws a line through the points', () => {
     const { container } = render(
       <ChartPreview element={chart({ kind: 'line' })} records={RECORDS} />,

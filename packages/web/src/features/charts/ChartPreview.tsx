@@ -24,6 +24,8 @@ export function ChartPreview({ element, records }: ChartPreviewProps) {
     dateField: element.dateField,
     maxValue: element.maxValue,
     aggregate: element.aggregate,
+    recordPrefix: element.recordsSource,
+    recordsField: element.recordsField,
     ...element.style,
   }
 
@@ -36,6 +38,10 @@ export function ChartPreview({ element, records }: ChartPreviewProps) {
       element.labelField,
       element.valueField,
       element.dateField,
+      element.maxValue,
+      element.aggregate,
+      element.recordsSource,
+      element.recordsField,
       element.style,
     ],
   )

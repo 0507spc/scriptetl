@@ -54,6 +54,10 @@ Local file ──┘
   finds the copy that is already there.
 - **Real Scriptable output** — a standalone `.js` script using the current
   `ListWidget` / `WidgetStack` / `WidgetText` API, ready to paste into the app.
+- **A debug panel** — a collapsible VS Code-style bottom panel with Problems,
+  Network and Log tabs so a failing HTTP source shows its request, status,
+  error and response preview. Toggle it from the top bar or with <kbd>Ctrl</kbd> +
+  <kbd>`</kbd>; it opens automatically when a source fails.
 - **Accounts and projects** — sign in to keep your widgets, share them with a
   link, and import or export them as JSON.
 - **Light and dark themes**, and a layout that works on a phone as well as a

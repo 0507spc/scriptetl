@@ -98,6 +98,34 @@ describe('projects', () => {
     expect(response.json().project.name).toBe('Renamed')
   })
 
+  it('saves updated sources', async () => {
+    const created = await app.inject({
+      method: 'POST',
+      url: '/api/projects',
+      headers: auth(),
+      payload: PROJECT,
+    })
+    const id = created.json().project.id
+    const updatedSource = {
+      ...PROJECT.source,
+      name: 'Forecast',
+      http: { ...PROJECT.source.http, url: 'https://example.com/forecast' },
+    }
+
+    const updated = await app.inject({
+      method: 'PUT',
+      url: `/api/projects/${id}`,
+      headers: auth(),
+      payload: { sources: [updatedSource] },
+    })
+    expect(updated.statusCode).toBe(200)
+    expect(updated.json().project.sources[0].http.url).toBe('https://example.com/forecast')
+
+    const fetched = await app.inject({ method: 'GET', url: `/api/projects/${id}`, headers: auth() })
+    expect(fetched.json().project.sources[0].name).toBe('Forecast')
+    expect(fetched.json().project.sources[0].http.url).toBe('https://example.com/forecast')
+  })
+
   it('deletes a project', async () => {
     const created = await app.inject({
       method: 'POST',

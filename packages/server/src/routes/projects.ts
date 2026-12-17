@@ -147,7 +147,7 @@ export async function registerProjectRoutes(app: FastifyInstance): Promise<void>
         : JSON.stringify({ ...DEFAULT_WIDGET_SETTINGS, ...(parsed.data.settings as object) })
 
     db.prepare(
-      `UPDATE projects SET name = ?, source_json = ?, elements_json = ?, settings_json = ?, updated_at = ?
+      `UPDATE projects SET name = ?, sources_json = ?, elements_json = ?, settings_json = ?, updated_at = ?
        WHERE id = ?`,
     ).run(nextName, nextSources, nextElements, nextSettings, new Date().toISOString(), id)
 

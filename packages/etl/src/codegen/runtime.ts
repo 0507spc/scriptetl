@@ -23,6 +23,44 @@ export const HELPER_PICK = `function pick(source, path) {
     }
   }
   return current
+}
+
+function pickScoped(source, path, sourceKey, recordsField) {
+  if (!path) return undefined
+  const direct = pick(source, path)
+  if (direct !== undefined) return direct
+  let relative = String(path)
+  if (sourceKey && relative.indexOf(sourceKey + ".") === 0) {
+    relative = relative.slice(sourceKey.length + 1)
+    const inside = pick(source, relative)
+    if (inside !== undefined) return inside
+  }
+  if (recordsField) {
+    let list = String(recordsField)
+    if (sourceKey && list.indexOf(sourceKey + ".") === 0) {
+      list = list.slice(sourceKey.length + 1)
+    }
+    if (list && relative.indexOf(list + ".") === 0) {
+      const insideList = pick(source, relative.slice(list.length + 1))
+      if (insideList !== undefined) return insideList
+    }
+  }
+  const dot = relative.indexOf(".")
+  if (dot > 0) return pick(source, relative.slice(dot + 1))
+  return undefined
+}
+
+function toRecordList(value) {
+  if (Array.isArray(value)) return value
+  if (value && typeof value === "object") return [value]
+  if (value === undefined || value === null) return []
+  return [{ value: value }]
+}
+
+function pickRecordList(value, sourceKey, path) {
+  if (!path) return toRecordList(value)
+  const found = pickScoped(value, path, sourceKey)
+  return Array.isArray(found) ? found : []
 }`
 
 export const HELPER_SET_PATH = `function setPath(source, path, value) {
@@ -433,22 +471,34 @@ function chartRecords(records, config) {
   const read = []
   for (let index = 0; index < records.length; index += 1) {
     const record = records[index]
-    const rawValue = config.valueField ? pick(record, config.valueField) : undefined
+    const primitive = record !== null && typeof record !== "object"
+    const pickedValue = config.valueField
+      ? pickScoped(record, config.valueField, config.recordPrefix, config.recordsField)
+      : undefined
+    const rawValue = pickedValue !== undefined ? pickedValue : primitive ? record : undefined
     const numeric = typeof rawValue === "number" ? rawValue : Number(rawValue)
     if (!Number.isFinite(numeric)) continue
-    const rawLabel = config.labelField ? pick(record, config.labelField) : undefined
+    const pickedLabel = config.labelField
+      ? pickScoped(record, config.labelField, config.recordPrefix, config.recordsField)
+      : undefined
+    const rawLabel =
+      pickedLabel !== undefined ? pickedLabel : primitive && config.labelField ? record : undefined
     const label =
       rawLabel === undefined || rawLabel === null || rawLabel === ""
         ? String(index + 1)
         : String(rawLabel)
-    read.push({ label: label, value: numeric, date: readChartDate(record, config.dateField) })
+    read.push({
+      label: label,
+      value: numeric,
+      date: readChartDate(record, config.dateField, config.recordPrefix, config.recordsField),
+    })
   }
   return read
 }
 
-function readChartDate(record, field) {
+function readChartDate(record, field, recordPrefix, recordsField) {
   if (!field) return null
-  const raw = pick(record, field)
+  const raw = pickScoped(record, field, recordPrefix, recordsField)
   if (raw === undefined || raw === null || raw === "") return null
 
   let date
@@ -804,8 +854,8 @@ export const HELPER_TABLE = `function tableLabel(field) {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-function tableCellText(record, field) {
-  const value = pick(record, field)
+function tableCellText(record, field, recordPrefix) {
+  const value = pickScoped(record, field, recordPrefix)
   if (value === undefined || value === null) return ""
   if (typeof value === "object") return JSON.stringify(value)
   return String(value)
@@ -839,7 +889,7 @@ function buildTableGeometry(records, element) {
     const cells = []
     for (const column of tableColumns) {
       cells.push({
-        text: tableCellText(record, column.field),
+        text: tableCellText(record, column.field, element.recordsSource),
         x: column.x,
         width: column.width,
       })

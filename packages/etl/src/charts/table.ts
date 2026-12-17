@@ -8,7 +8,7 @@
 
 import type { TableElement } from '@scriptetl/shared'
 
-import { getAtPath } from '../paths.js'
+import { getAtPathScoped } from '../paths.js'
 
 export interface TableColumn {
   /** The field the column shows. */
@@ -54,7 +54,7 @@ export interface TableGeometry {
  */
 export function buildTableGeometry(
   records: unknown[],
-  element: Pick<TableElement, 'columns' | 'rowCount' | 'style'>,
+  element: Pick<TableElement, 'columns' | 'rowCount' | 'style'> & { recordsSource?: string },
 ): TableGeometry {
   const { columns, rowCount, style } = element
 
@@ -84,7 +84,7 @@ export function buildTableGeometry(
       y: headerHeight + index * rowHeight,
       height: rowHeight,
       cells: tableColumns.map((column) => ({
-        text: cellText(record, column.field),
+        text: cellText(record, column.field, element.recordsSource ?? ''),
         x: column.x,
         width: column.width,
       })),
@@ -125,8 +125,8 @@ function labelFor(field: string): string {
 }
 
 /** The text of one cell. */
-function cellText(record: unknown, field: string): string {
-  const value = getAtPath(record, field)
+function cellText(record: unknown, field: string, recordPrefix = ''): string {
+  const value = getAtPathScoped(record, field, recordPrefix)
   if (value === undefined || value === null) return ''
   if (typeof value === 'object') return JSON.stringify(value)
   return String(value)

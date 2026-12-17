@@ -11,6 +11,8 @@ import type { BundleResult } from '@scriptetl/etl'
 import { DEFAULT_SOURCE, DEFAULT_WIDGET_SETTINGS } from '@scriptetl/shared'
 import { createContext, useContext } from 'react'
 
+import type { DebugEntry } from '../debug/debug'
+
 export type RunStatus = 'idle' | 'loading' | 'ready' | 'error'
 
 /** State of the background save to the server. */
@@ -144,7 +146,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case 'set-settings':
       return { ...state, settings: { ...state.settings, ...action.settings } }
     case 'run-start':
-      return { ...state, status: 'loading', error: null }
+      return { ...state, status: 'loading', error: null, warnings: [] }
     case 'run-success':
       return {
         ...state,
@@ -154,7 +156,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         error: null,
       }
     case 'run-error':
-      return { ...state, status: 'error', error: action.error, result: null }
+      return { ...state, status: 'error', error: action.error, result: null, warnings: [] }
     case 'load-project':
       return {
         ...state,
@@ -186,6 +188,9 @@ export interface EditorContextValue {
   toProject: () => Project
   /** Add another source to the project. */
   addSource: () => void
+  /** Request/response log for the debug panel. */
+  debugEntries: DebugEntry[]
+  clearDebug: () => void
 }
 
 export const EditorContext = createContext<EditorContextValue | null>(null)

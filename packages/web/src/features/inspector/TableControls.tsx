@@ -8,7 +8,7 @@ import type { ElementNode, FieldNode, TableElement } from '@scriptetl/shared'
 
 import { IconPlus, IconTrash } from '../../components/icons'
 import { Button, Field, FieldGroup, Select, TextInput } from '../../components/ui'
-import { fieldOptions } from '../fields/field-options'
+import { sourceFieldOptions } from '../fields/field-options'
 import './TableControls.css'
 
 export interface TableControlsProps {
@@ -23,7 +23,7 @@ function change(node: ElementNode, mutate: (table: TableElement) => TableElement
 }
 
 export function TableControls({ node, fields, sources = [], update }: TableControlsProps) {
-  const options = fieldOptions(fields)
+  const options = sourceFieldOptions(fields, node.recordsSource || sources[0]?.key || '')
 
   const sourceOptions = [
     { value: '', label: sources.length > 1 ? 'The first source' : 'The source' },

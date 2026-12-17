@@ -69,10 +69,10 @@ export async function proxyFetch(db: Db, request: ProxyRequest): Promise<ProxyRe
     const body = await readBody(response)
 
     if (!response.ok) {
-      throw new ProxyError(
-        response.status,
-        `The source responded with ${response.status} ${response.statusText || ''}`.trim(),
-      )
+      const detail = body.trim().replace(/\s+/g, ' ').slice(0, 300)
+      const status =
+        `The source responded with ${response.status} ${response.statusText || ''}`.trim()
+      throw new ProxyError(response.status, detail ? `${status}: ${detail}` : status)
     }
 
     const contentType = response.headers.get('content-type') ?? undefined
@@ -94,11 +94,32 @@ export async function proxyFetch(db: Db, request: ProxyRequest): Promise<ProxyRe
     if (error instanceof Error && error.name === 'AbortError') {
       throw new ProxyError(504, 'The source took too long to respond')
     }
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new ProxyError(502, `Could not reach the source: ${detail}`)
+    throw new ProxyError(502, `Could not reach the source: ${describeFetchError(error)}`)
   } finally {
     clearTimeout(timeout)
   }
+}
+
+/**
+ * Undici wraps network failures in a generic `fetch failed` error and keeps the
+ * useful part — DNS, TLS, connection refused — on `cause`.
+ */
+function describeFetchError(error: unknown): string {
+  if (!(error instanceof Error)) return String(error)
+
+  const cause = (error as Error & { cause?: unknown }).cause
+  if (cause instanceof Error) {
+    const code = (cause as Error & { code?: string }).code
+    const detail = code ? `${code}: ${cause.message}` : cause.message
+    return `${error.message} (${detail})`
+  }
+  if (cause && typeof cause === 'object') {
+    const record = cause as { code?: unknown; message?: unknown }
+    if (typeof record.code === 'string' && typeof record.message === 'string') {
+      return `${error.message} (${record.code}: ${record.message})`
+    }
+  }
+  return error.message
 }
 
 /** Read the body, refusing anything larger than the configured limit. */

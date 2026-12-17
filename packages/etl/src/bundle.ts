@@ -34,7 +34,10 @@ export interface BundleResult {
   meta: SourceResultMeta
 }
 
-export type RunSourcesOptions = RunSourceOptions
+export interface RunSourcesOptions extends RunSourceOptions {
+  /** Pick a fetch implementation per source, e.g. with its own cache TTL. */
+  fetchForSource?: (source: SourceConfig) => typeof fetch | undefined
+}
 
 /** Run every source and combine the results. */
 export async function runSources(
@@ -49,7 +52,11 @@ export async function runSources(
 
   for (const source of sources) {
     try {
-      const result = await runOne(source, options, warnings)
+      const sourceOptions: RunSourcesOptions = {
+        ...options,
+        fetchImpl: options.fetchForSource?.(source) ?? options.fetchImpl,
+      }
+      const result = await runOne(source, sourceOptions, warnings)
       runs.push({ key: source.key, name: source.name, ok: true, result })
       transformed[source.key] = result.transformed
       fields.push(namespaceBranch(source, result.fields))
@@ -81,6 +88,7 @@ async function runOne(
   options: RunSourcesOptions,
   warnings: string[],
 ): Promise<SourceResult> {
+  const startedAt = Date.now()
   // The parser appends to this list, so the warnings for this source can be
   // told apart from the others.
   const own: string[] = []
@@ -91,7 +99,9 @@ async function runOne(
   const { data: transformed, missing } = applyTransforms(record, source.transforms)
 
   if (missing.length > 0) {
-    warnings.push(`${source.name}: no value found for ${missing.length} transform target(s)`)
+    const warning = `no value found for ${missing.length} transform target(s)`
+    own.push(warning)
+    warnings.push(`${source.name}: ${warning}`)
   }
 
   // The records a chart plots carry the same transforms.
@@ -108,10 +118,11 @@ async function runOne(
     meta: {
       fetchedAt: new Date().toISOString(),
       warnings: own,
-      durationMs: 0,
+      durationMs: Date.now() - startedAt,
       ...(parsed.url ? { url: parsed.url } : {}),
       ...(parsed.status ? { status: parsed.status } : {}),
       ...(parsed.contentType ? { contentType: parsed.contentType } : {}),
+      ...(parsed.fromCache !== undefined ? { fromCache: parsed.fromCache } : {}),
     },
   }
 }

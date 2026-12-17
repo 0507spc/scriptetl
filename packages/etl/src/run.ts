@@ -28,6 +28,7 @@ export interface FetchOutcome {
   status: number
   contentType?: string
   url: string
+  fromCache?: boolean
 }
 
 export async function runSource(
@@ -67,6 +68,7 @@ export async function runSource(
     ...(parsed.url ? { url: parsed.url } : {}),
     ...(parsed.status ? { status: parsed.status } : {}),
     ...(parsed.contentType ? { contentType: parsed.contentType } : {}),
+    ...(parsed.fromCache !== undefined ? { fromCache: parsed.fromCache } : {}),
     durationMs: Date.now() - startedAt,
   }
 
@@ -87,6 +89,7 @@ export interface ParseSourceOutput {
   url?: string
   status?: number
   contentType?: string
+  fromCache?: boolean
 }
 
 export async function parseSource(
@@ -105,6 +108,7 @@ export async function parseSource(
   let url: string | undefined
   let status: number | undefined
   let contentType: string | undefined
+  let fromCache: boolean | undefined
 
   if (hasUrl) {
     const fetched = await fetchBody(source, options)
@@ -112,33 +116,34 @@ export async function parseSource(
     url = fetched.url
     status = fetched.status
     contentType = fetched.contentType
+    fromCache = fetched.fromCache
   }
 
   switch (source.kind) {
     case 'rest': {
       const outcome = parseJsonPayload(body)
       warnings.push(...outcome.warnings)
-      return { data: outcome.data, url, status, contentType }
+      return { data: outcome.data, url, status, contentType, fromCache }
     }
     case 'html': {
       const outcome = await parseHtmlPayload(body, source.selectors ?? [])
       warnings.push(...outcome.warnings)
-      return { data: outcome.data, url, status, contentType }
+      return { data: outcome.data, url, status, contentType, fromCache }
     }
     case 'csv': {
       const outcome = parseCsvPayload(body, source.csv)
       warnings.push(...outcome.warnings)
-      return { data: outcome.data, url, status, contentType }
+      return { data: outcome.data, url, status, contentType, fromCache }
     }
     case 'text': {
       const outcome = parseTextPayload(body, source.patterns ?? [])
       warnings.push(...outcome.warnings)
-      return { data: outcome.data, url, status, contentType }
+      return { data: outcome.data, url, status, contentType, fromCache }
     }
     case 'file': {
       const kind = detectFileKind(source.fileName, source.mimeType)
       const outcome = await parseByKind(kind, body, source, warnings)
-      return { data: outcome, url, status, contentType }
+      return { data: outcome, url, status, contentType, fromCache }
     }
   }
 }
@@ -195,11 +200,15 @@ async function fetchBody(source: SourceConfig, options: RunSourceOptions): Promi
   }
 
   const body = await response.text()
+  const cacheHeader = response.headers.get('x-scriptetl-cache')
   return {
     body,
     status: response.status,
     contentType: response.headers.get('content-type') ?? undefined,
     url: response.url || http.url,
+    ...(cacheHeader === 'hit' || cacheHeader === 'miss'
+      ? { fromCache: cacheHeader === 'hit' }
+      : {}),
   }
 }
 

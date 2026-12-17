@@ -8,6 +8,8 @@
 
 import type { FieldKind, FieldNode } from '@scriptetl/shared'
 
+import { getAtPathScoped } from './paths.js'
+
 export interface BuildFieldTreeOptions {
   /** How deep to descend before stopping. */
   maxDepth?: number
@@ -51,13 +53,18 @@ export function toPrimaryRecord(payload: unknown): unknown {
     if (payload.length === 0) return {}
     // Merge keys across records so a sparse API still exposes every field.
     const merged: Record<string, unknown> = {}
+    let foundObject = false
     for (const item of payload) {
       if (item && typeof item === 'object' && !Array.isArray(item)) {
+        foundObject = true
         for (const key of Object.keys(item as Record<string, unknown>)) {
           if (!(key in merged)) merged[key] = (item as Record<string, unknown>)[key]
         }
       }
     }
+    // A list of plain values (numbers, strings) has no keys to merge. Expose
+    // it under `value` so it can still be plotted or bound to a text element.
+    if (!foundObject) return { value: payload[0] }
     return merged
   }
   if (payload && typeof payload === 'object') return payload
@@ -80,6 +87,19 @@ export function countRecords(payload: unknown): number {
   if (Array.isArray(payload)) return payload.length
   if (payload && typeof payload === 'object') return 1
   return 0
+}
+
+/**
+ * Pick the list of records a chart or table should plot.
+ *
+ * An empty field means the source's own list. Otherwise the field is read
+ * from the payload, accepting both a relative path (`items`) and a namespaced
+ * one (`source.items`).
+ */
+export function resolveRecords(payload: unknown, recordsField: string, sourceKey = ''): unknown[] {
+  if (!recordsField) return toRecords(payload)
+  const value = getAtPathScoped(payload, recordsField, sourceKey)
+  return Array.isArray(value) ? value : []
 }
 
 function buildChildren(

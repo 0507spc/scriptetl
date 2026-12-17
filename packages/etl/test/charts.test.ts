@@ -63,6 +63,8 @@ function configFor(element: ChartElement): ChartConfig {
     dateField: element.dateField,
     maxValue: element.maxValue,
     aggregate: element.aggregate,
+    recordPrefix: element.recordsSource,
+    recordsField: element.recordsField,
     ...element.style,
   }
 }
@@ -119,6 +121,63 @@ describe('a bar chart', () => {
     // The tallest bar fills the plot area.
     const tallest = geometry.bars?.reduce((a, b) => (a.height > b.height ? a : b))
     expect(tallest?.height).toBeCloseTo(geometry.plot.height, 5)
+  })
+
+  it('plots a plain array of values', async () => {
+    const element = chartElement({ labelField: '', valueField: '' })
+    const geometry = buildChartGeometry([3, 7, 5], configFor(element))
+
+    expect(geometry.bars?.map((bar) => bar.value)).toEqual([3, 7, 5])
+    expect(geometry.bars).toHaveLength(3)
+
+    const shapes = await draw(element, [3, 7, 5])
+    expect(shapes).toHaveLength(3)
+  })
+
+  it('reads fields saved with the source namespace', () => {
+    const element = chartElement({ labelField: 'test.name', valueField: 'test.score' })
+    const geometry = buildChartGeometry(records, configFor(element))
+
+    expect(geometry.bars?.map((bar) => bar.label)).toEqual(['Mon', 'Tue', 'Wed'])
+  })
+
+  it('plots a nested array of records', async () => {
+    const element = chartElement({ recordsField: 'items' })
+    const code = generateScript({
+      projectName: 'Charts',
+      sources: [source()],
+      elements: [element],
+      settings: SETTINGS,
+    })
+
+    const result = await runScript(code, {
+      json: { items: records },
+    })
+    const shapes = (result.contexts[0]?.shapes ?? []).filter((shape) => shape.kind === 'fillRect')
+    expect(shapes).toHaveLength(3)
+  })
+
+  it('reads fields saved with the source and records field prefixes', async () => {
+    const element = chartElement({
+      recordsField: 'items',
+      labelField: 'test.items.name',
+      valueField: 'test.items.score',
+    })
+    const geometry = buildChartGeometry(records, configFor(element))
+
+    expect(geometry.bars?.map((bar) => bar.label)).toEqual(['Mon', 'Tue', 'Wed'])
+    expect(geometry.bars?.map((bar) => bar.value)).toEqual([3, 7, 5])
+
+    const code = generateScript({
+      projectName: 'Charts',
+      sources: [source()],
+      elements: [element],
+      settings: SETTINGS,
+    })
+
+    const result = await runScript(code, { json: { items: records } })
+    const shapes = (result.contexts[0]?.shapes ?? []).filter((shape) => shape.kind === 'fillRect')
+    expect(shapes).toHaveLength(3)
   })
 
   it('labels the bars', async () => {

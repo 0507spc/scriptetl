@@ -262,3 +262,11 @@ export const IconTable = ({ size, className, strokeWidth }: IconProps) => (
     <path d="M3 9h18M3 14.5h18M9 9v11M15 9v11" />
   </svg>
 )
+
+export const IconBug = ({ size, className, strokeWidth }: IconProps) => (
+  <svg {...svgProps({ size, className, strokeWidth })}>
+    <path d="M8 10h8a4 4 0 0 1 4 4v1a8 8 0 0 1-16 0v-1a4 4 0 0 1 4-4Z" />
+    <path d="M9 10V7a3 3 0 0 1 6 0v3" />
+    <path d="M3 13h5M16 13h5M4 19l4-2M20 19l-4-2M4 7l4 2M20 7l-4 2" />
+  </svg>
+)

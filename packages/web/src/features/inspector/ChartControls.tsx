@@ -15,7 +15,7 @@ import type {
 
 import { Button, Field, FieldGroup, Select, TextInput } from '../../components/ui'
 import { FieldPathPicker } from '../fields/FieldPathPicker'
-import { fieldOptions } from '../fields/field-options'
+import { arrayFieldOptions, fieldOptions, recordFieldNodes } from '../fields/field-options'
 import './ChartControls.css'
 
 const AGGREGATE_OPTIONS: Array<{ value: ChartAggregate; label: string }> = [
@@ -48,15 +48,17 @@ function change(node: ElementNode, mutate: (chart: ChartElement) => ChartElement
 }
 
 export function ChartControls({ node, fields, sources = [], update }: ChartControlsProps) {
-  const options = fieldOptions(fields)
-
   const sourceOptions = [
     { value: '', label: sources.length > 1 ? 'The first source' : 'The source' },
     ...sources.map((source) => ({ value: source.key, label: source.name })),
   ]
 
-  // The fields that could hold a list of records.
-  const listFields = fields.filter((field) => field.kind === 'array')
+  // Fields are stored relative to the source's records, not under the
+  // namespace used for text bindings.
+  const sourceKey = node.recordsSource || sources[0]?.key || ''
+  const listFields = arrayFieldOptions(fields, sourceKey)
+  const recordFields = recordFieldNodes(fields, sourceKey, node.recordsField)
+  const options = fieldOptions(recordFields)
 
   return (
     <>
@@ -90,10 +92,7 @@ export function ChartControls({ node, fields, sources = [], update }: ChartContr
         <Field label="Records" hint="Leave empty to plot the source's own list.">
           <Select
             value={node.recordsField}
-            options={[
-              { value: '', label: "The source's records" },
-              ...listFields.map((field) => ({ value: field.path, label: field.path })),
-            ]}
+            options={[{ value: '', label: "The source's records" }, ...listFields]}
             aria-label="Records"
             onChange={(event) =>
               update((current) =>
@@ -141,7 +140,7 @@ export function ChartControls({ node, fields, sources = [], update }: ChartContr
           <Field label="Date field" hint="The day each record belongs to.">
             <FieldPathPicker
               value={node.dateField}
-              fields={fields}
+              fields={recordFields}
               onChange={(path) =>
                 update((current) => change(current, (chart) => ({ ...chart, dateField: path })))
               }
@@ -153,7 +152,7 @@ export function ChartControls({ node, fields, sources = [], update }: ChartContr
           <Field label="Label field" hint="The category under each bar or point.">
             <FieldPathPicker
               value={node.labelField}
-              fields={fields}
+              fields={recordFields}
               onChange={(path) =>
                 update((current) => change(current, (chart) => ({ ...chart, labelField: path })))
               }
@@ -171,7 +170,7 @@ export function ChartControls({ node, fields, sources = [], update }: ChartContr
         >
           <FieldPathPicker
             value={node.valueField}
-            fields={fields}
+            fields={recordFields}
             onChange={(path) =>
               update((current) => change(current, (chart) => ({ ...chart, valueField: path })))
             }

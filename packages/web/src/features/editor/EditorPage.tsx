@@ -1,16 +1,18 @@
+import type { ChartElement, TableElement } from '@scriptetl/shared'
 import { buildValues, findElement, type ElementNode } from '@scriptetl/shared'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
-import { IconClose, IconSettings } from '../../components/icons'
+import { IconBug, IconClose, IconCode, IconSettings, IconSparkle } from '../../components/icons'
 import { OfflineBanner } from '../../components/OfflineBanner'
 import { TopBar } from '../../components/TopBar'
 import { Button, Segmented } from '../../components/ui'
-import { IconCode, IconSparkle } from '../../components/icons'
 import { Canvas } from '../canvas/Canvas'
 import { ElementPalette } from '../canvas/ElementPalette'
 import { DndProvider } from '../canvas/dnd/DndProvider'
 import { DragOverlay } from '../canvas/dnd/DragOverlay'
+import { DebugPanel } from '../debug/DebugPanel'
+import { countProblems } from '../debug/debug'
 import { ElementInspector } from '../inspector/ElementInspector'
 import { WidgetSettingsPanel } from '../inspector/WidgetSettingsPanel'
 import { CodeSheet } from '../code/CodeSheet'
@@ -22,6 +24,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useEditor } from './editor-context'
 import { MobileTabs, type MobileTab } from './MobileTabs'
 import { useCanvasActions } from './useCanvasActions'
+import { recordsForElement } from './records'
 import { WidgetFrame } from './WidgetFrame'
 import './EditorPage.css'
 
@@ -37,11 +40,12 @@ export function EditorPage() {
 }
 
 function EditorLayout() {
-  const { state, dispatch } = useEditor()
+  const { state, dispatch, debugEntries } = useEditor()
   const [tab, setTab] = useState<SideTab>('design')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [mobileTab, setMobileTab] = useState<MobileTab>('canvas')
   const [codeOpen, setCodeOpen] = useState(false)
+  const [debugOpen, setDebugOpen] = useState(false)
 
   // Under this width there is not room for three columns, so the inspector
   // becomes a sheet that slides in over the editor.
@@ -53,18 +57,12 @@ function EditorLayout() {
 
   const values = useMemo(() => buildValues(state.result?.transformed), [state.result])
 
-  // The records a chart or table plots come from the source it is pointed at.
-  const records = useMemo(() => {
-    const runs = state.result?.sources ?? []
-
-    const wanted = state.elements.find(
-      (node): node is Extract<ElementNode, { type: 'chart' | 'table' }> =>
-        node.type === 'chart' || node.type === 'table',
-    )
-    const key = wanted?.recordsSource
-    const run = key ? runs.find((item) => item.key === key) : runs[0]
-    return run?.result?.records ?? []
-  }, [state.result, state.elements])
+  // Each chart and table chooses its own source and, for a chart, the array
+  // field inside it.
+  const recordsFor = useCallback(
+    (node: ChartElement | TableElement) => recordsForElement(state.result, node),
+    [state.result],
+  )
 
   const selected = useMemo(
     () => (selectedId ? (findElement(state.elements, selectedId)?.node ?? null) : null),
@@ -96,6 +94,27 @@ function EditorLayout() {
   }, [state.name, state.sources, state.elements, state.settings])
 
   const fileName = useMemo(() => toFileName(state.name), [state.name])
+  const debugProblems = useMemo(() => countProblems(debugEntries), [debugEntries])
+
+  // Open the panel when a run fails so the request details are one glance
+  // away. Closing it afterwards is up to the user; it stays closed because
+  // the run result has not changed.
+  useEffect(() => {
+    if (state.status === 'error' || state.result?.sources.some((source) => !source.ok)) {
+      setDebugOpen(true)
+    }
+  }, [state.result, state.status])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === '`') {
+        event.preventDefault()
+        setDebugOpen((open) => !open)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   const selectElement = useCallback(
     (id: string | null) => {
@@ -134,6 +153,22 @@ function EditorLayout() {
           saveStatus={state.saveStatus}
           extra={
             <>
+              <span className="editor__debug-toggle">
+                <Button
+                  variant={debugOpen ? 'tinted' : 'plain'}
+                  size="sm"
+                  icon={<IconBug size={16} />}
+                  onClick={() => setDebugOpen((open) => !open)}
+                  aria-label={debugOpen ? 'Hide debug panel' : 'Show debug panel'}
+                  aria-pressed={debugOpen}
+                  title="Toggle debug panel (Ctrl+`)"
+                />
+                {debugProblems > 0 ? (
+                  <span className="editor__debug-count" aria-hidden>
+                    {debugProblems}
+                  </span>
+                ) : null}
+              </span>
               {compact ? (
                 <Button
                   variant="plain"
@@ -165,7 +200,7 @@ function EditorLayout() {
                   onDelete={deleteElement}
                   onDuplicate={actions.onDuplicate}
                   onMoveBy={actions.onMoveBy}
-                  records={records}
+                  recordsFor={recordsFor}
                   onAddChild={actions.onAddChild}
                   onBackgroundClick={() => {
                     setSelectedId(null)
@@ -262,6 +297,8 @@ function EditorLayout() {
             </div>
           </aside>
         </div>
+
+        {debugOpen ? <DebugPanel onClose={() => setDebugOpen(false)} /> : null}
 
         <DragOverlay />
 

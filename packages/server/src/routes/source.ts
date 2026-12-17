@@ -46,7 +46,7 @@ export async function registerSourceRoutes(app: FastifyInstance): Promise<void> 
 
     try {
       const result = await runSources(sources, {
-        fetchImpl: createProxyFetch(db, sources[0]!),
+        fetchForSource: (source) => createProxyFetch(db, source),
       })
 
       request.log.info(
@@ -118,6 +118,7 @@ function createProxyFetch(db: ReturnType<typeof getDb>, source: SourceConfig): t
 
     const responseHeaders = new Headers()
     if (response.contentType) responseHeaders.set('content-type', response.contentType)
+    responseHeaders.set('x-scriptetl-cache', response.fromCache ? 'hit' : 'miss')
 
     return new Response(response.body, {
       status: response.status,

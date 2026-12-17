@@ -22,7 +22,10 @@ export function parseJsonPayload(text: string): ParseOutcome {
     parsed = JSON.parse(trimmed)
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
-    throw new Error(`The response is not valid JSON: ${detail}`)
+    const head = trimmed.replace(/\s+/g, ' ').slice(0, 160)
+    throw new Error(
+      `The response is not valid JSON: ${detail}${head ? ` (body starts: ${head})` : ''}`,
+    )
   }
 
   return { data: unwrapEnvelope(parsed), warnings: [] }

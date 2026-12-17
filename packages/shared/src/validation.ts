@@ -29,9 +29,9 @@ const headerSchema = z.object({
 })
 
 const httpSchema = z.object({
-  url: z.string().min(1, 'URL is required').refine(isHttpUrl, {
-    message: 'Enter a valid http(s) URL',
-  }),
+  // The URL is checked in the superRefine below, where the source kind is
+  // known: `rest` and `html` need one, while other kinds may leave it empty.
+  url: z.string(),
   method: httpMethodSchema,
   headers: z.array(headerSchema),
   body: z.string().optional(),
@@ -108,12 +108,23 @@ export const sourceSchema = z
     noCache: z.boolean(),
   })
   .superRefine((source, ctx) => {
+    const url = source.http?.url?.trim() ?? ''
+    const hasUrl = url.length > 0
+
+    if (hasUrl && !isHttpUrl(url)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['http', 'url'],
+        message: 'Enter a valid http(s) URL',
+      })
+    }
+
     if (source.kind === 'rest' || source.kind === 'html') {
-      if (!source.http) {
+      if (!hasUrl) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ['http'],
-          message: 'An HTTP request is required for this source type',
+          path: ['http', 'url'],
+          message: 'URL is required',
         })
       }
     }
@@ -131,7 +142,7 @@ export const sourceSchema = z
         message: 'Add at least one pattern to extract data from the text',
       })
     }
-    if (source.kind === 'file' && !source.fileName) {
+    if (source.kind === 'file' && !source.fileName && !hasUrl) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['fileName'],

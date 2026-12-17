@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { runSources } from '@scriptetl/etl'
 import type { Project, SourceConfig } from '@scriptetl/shared'
 import { DEFAULT_SOURCE, toSourceKey } from '@scriptetl/shared'
 
 import { apiRequest } from '../../lib/api'
 import { useAuth } from '../../lib/auth-context'
-import { updateProject } from '../../lib/projects'
+import { updateProject, type ProjectInput } from '../../lib/projects'
+import type { DebugEntry } from '../debug/debug'
 import {
   EditorContext,
   INITIAL_EDITOR_STATE,
@@ -15,6 +15,10 @@ import {
   type EditorContextValue,
   type LoadedProject,
 } from './editor-context'
+import { runProjectSources } from './run-project-sources'
+
+/** How many debug entries to keep in the panel. */
+const MAX_DEBUG_ENTRIES = 200
 
 /** How long to wait after the last edit before saving. */
 const AUTOSAVE_DELAY = 1200
@@ -27,10 +31,14 @@ export function EditorProvider({
   projectId?: string
 }) {
   const [state, dispatch] = useReducer(editorReducer, INITIAL_EDITOR_STATE)
+  const [debugEntries, setDebugEntries] = useState<DebugEntry[]>([])
   const { sources } = state
   const { status: authStatus } = useAuth()
 
   const timer = useRef<number | null>(null)
+  /** The edit waiting for the debounce, so it can be flushed when leaving. */
+  const pendingSave = useRef<{ id: string; payload: ProjectInput; seq: number } | null>(null)
+  const saveSequence = useRef(0)
 
   /* ---------------------------------------------------------------- */
   /* Loading                                                          */
@@ -68,21 +76,19 @@ export function EditorProvider({
   /* Autosave                                                         */
   /* ---------------------------------------------------------------- */
 
-  const save = useCallback(async () => {
-    if (!state.projectId) return
-    dispatch({ type: 'set-save-status', status: 'saving' })
-    try {
-      await updateProject(state.projectId, {
-        name: state.name,
-        sources: state.sources,
-        elements: state.elements,
-        settings: state.settings,
-      })
-      dispatch({ type: 'set-save-status', status: 'saved' })
-    } catch {
-      dispatch({ type: 'set-save-status', status: 'error' })
-    }
-  }, [state.projectId, state.name, state.sources, state.elements, state.settings])
+  const persist = useCallback(
+    async (id: string, payload: ProjectInput, seq: number, keepalive = false) => {
+      dispatch({ type: 'set-save-status', status: 'saving' })
+      try {
+        await updateProject(id, payload, { keepalive })
+        if (saveSequence.current === seq) pendingSave.current = null
+        dispatch({ type: 'set-save-status', status: 'saved' })
+      } catch {
+        dispatch({ type: 'set-save-status', status: 'error' })
+      }
+    },
+    [],
+  )
 
   useEffect(() => {
     if (!state.loaded || !state.projectId) return
@@ -90,9 +96,20 @@ export function EditorProvider({
 
     dispatch({ type: 'set-save-status', status: 'idle' })
 
+    const id = state.projectId
+    const payload: ProjectInput = {
+      name: state.name,
+      sources: state.sources,
+      elements: state.elements,
+      settings: state.settings,
+    }
+    const seq = ++saveSequence.current
+    pendingSave.current = { id, payload, seq }
+
     if (timer.current !== null) window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => {
-      void save()
+      timer.current = null
+      void persist(id, payload, seq)
     }, AUTOSAVE_DELAY)
 
     return () => {
@@ -109,8 +126,30 @@ export function EditorProvider({
     state.elements,
     state.settings,
     authStatus,
-    save,
+    persist,
   ])
+
+  // Leaving the page should not drop the edit made in the last second before
+  // the debounce timer fires. Flush it with keepalive so the request survives.
+  const flushPendingSave = useCallback(() => {
+    if (timer.current !== null) {
+      window.clearTimeout(timer.current)
+      timer.current = null
+    }
+    const pending = pendingSave.current
+    if (!pending) return
+    pendingSave.current = null
+    void updateProject(pending.id, pending.payload, { keepalive: true }).catch(() => undefined)
+  }, [])
+
+  useEffect(() => {
+    const onPageHide = () => flushPendingSave()
+    window.addEventListener('pagehide', onPageHide)
+    return () => {
+      window.removeEventListener('pagehide', onPageHide)
+      flushPendingSave()
+    }
+  }, [flushPendingSave])
 
   /* ---------------------------------------------------------------- */
   /* Running the sources                                              */
@@ -119,24 +158,21 @@ export function EditorProvider({
   const run = useCallback(async () => {
     dispatch({ type: 'run-start' })
 
-    try {
-      // A local file is parsed in the browser; its contents are never uploaded.
-      const local = state.localFile
-      const runnable = sources.map((source) =>
-        source.kind === 'file' && local && !source.http?.url
-          ? { ...source, kind: 'file' as const }
-          : source,
-      )
+    const outcome = await runProjectSources({
+      sources,
+      localBody: state.localFile?.body,
+    })
 
-      const result = await runSources(runnable, {
-        body: local?.body,
-      })
-      dispatch({ type: 'run-success', result })
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Could not run the sources'
-      dispatch({ type: 'run-error', error: message })
+    setDebugEntries((previous) => [...previous, ...outcome.entries].slice(-MAX_DEBUG_ENTRIES))
+
+    if (outcome.result) {
+      dispatch({ type: 'run-success', result: outcome.result })
+    } else {
+      dispatch({ type: 'run-error', error: outcome.error ?? 'Could not run the sources' })
     }
   }, [sources, state.localFile])
+
+  const clearDebug = useCallback(() => setDebugEntries([]), [])
 
   const toProject = useCallback(
     (): Project => ({
@@ -166,8 +202,8 @@ export function EditorProvider({
   }, [sources])
 
   const value = useMemo<EditorContextValue>(
-    () => ({ state, dispatch, run, toProject, addSource }),
-    [state, run, toProject, addSource],
+    () => ({ state, dispatch, run, toProject, addSource, debugEntries, clearDebug }),
+    [state, run, toProject, addSource, debugEntries, clearDebug],
   )
 
   return <EditorContext.Provider value={value}>{children}</EditorContext.Provider>

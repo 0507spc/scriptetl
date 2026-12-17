@@ -240,3 +240,26 @@ describe('POST /api/source/preview', () => {
     expect(response.json().issues[0].path).toBe('selectors')
   })
 })
+
+describe('POST /api/source/preview cache settings', () => {
+  it('uses each source’s own cache settings', async () => {
+    const payload = {
+      sources: [
+        source({}),
+        source({
+          id: 'src_2',
+          key: 'fresh',
+          name: 'Fresh',
+          noCache: true,
+          http: { url: `${originUrl}/json`, method: 'GET', headers: [] },
+        }),
+      ],
+    }
+
+    await app.inject({ method: 'POST', url: '/api/source/preview', payload })
+    expect(hits.length).toBe(2)
+
+    await app.inject({ method: 'POST', url: '/api/source/preview', payload })
+    expect(hits.length).toBe(3)
+  })
+})

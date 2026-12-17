@@ -1,4 +1,4 @@
-import type { ElementNode, FieldNode } from '@scriptetl/shared'
+import type { ChartElement, ElementNode, FieldNode, TableElement } from '@scriptetl/shared'
 import { useMemo, useState } from 'react'
 
 import {
@@ -27,6 +27,8 @@ export interface CanvasElementProps {
   onMoveBy?: (id: string, delta: number) => void
   /** The list of records a chart plots. */
   records?: unknown[]
+  /** Pick the records for each chart or table. */
+  recordsFor?: (node: ChartElement | TableElement) => unknown[]
   /** Add an element inside this one, when it is a container. */
   onAddChild?: (containerId: string, action: PaletteAction) => void
   children?: React.ReactNode
@@ -42,6 +44,7 @@ export function CanvasElement({
   onDuplicate,
   onMoveBy,
   records = [],
+  recordsFor,
   onAddChild,
   children,
 }: CanvasElementProps) {
@@ -171,10 +174,10 @@ export function CanvasElement({
             <span className="canvas-element__stack-label">
               {node.axis === 'vertical' ? 'VStack' : 'HStack'}
             </span>
-            {children ?? renderNode(node, values, fields, records)}
+            {children ?? renderNode(node, values, fields, records, recordsFor)}
           </div>
         ) : (
-          (children ?? renderNode(node, values, fields, records))
+          (children ?? renderNode(node, values, fields, records, recordsFor))
         )}
       </div>
     </div>

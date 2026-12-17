@@ -11,7 +11,7 @@
 
 import type { ChartAggregate, ChartKind } from '@scriptetl/shared'
 
-import { getAtPath } from '../paths.js'
+import { getAtPathScoped } from '../paths.js'
 
 export interface ChartConfig {
   kind: ChartKind
@@ -33,6 +33,10 @@ export interface ChartConfig {
   thickness: number
   /** Draw the percentage in the middle of the gauge. */
   showValue: boolean
+  /** The namespace the records came from, for fields saved with a prefix. */
+  recordPrefix?: string
+  /** The array field the records were read from, for older saved field paths. */
+  recordsField?: string
 }
 
 export interface ChartRecord {
@@ -116,12 +120,22 @@ export function readChartRecords(records: unknown[], config: ChartConfig): Chart
 
   for (let index = 0; index < records.length; index += 1) {
     const record = records[index]
+    const primitive = record !== null && typeof record !== 'object'
 
-    const rawValue = config.valueField ? getAtPath(record, config.valueField) : undefined
+    // A list of plain values (for example `[3, 7, 5]`) has no fields to pick,
+    // so each item is its own value.
+    const pickedValue = config.valueField
+      ? getAtPathScoped(record, config.valueField, config.recordPrefix, config.recordsField)
+      : undefined
+    const rawValue = pickedValue !== undefined ? pickedValue : primitive ? record : undefined
     const numeric = typeof rawValue === 'number' ? rawValue : Number(rawValue)
     if (!Number.isFinite(numeric)) continue
 
-    const rawLabel = config.labelField ? getAtPath(record, config.labelField) : undefined
+    const pickedLabel = config.labelField
+      ? getAtPathScoped(record, config.labelField, config.recordPrefix, config.recordsField)
+      : undefined
+    const rawLabel =
+      pickedLabel !== undefined ? pickedLabel : primitive && config.labelField ? record : undefined
     const label =
       rawLabel === undefined || rawLabel === null || rawLabel === ''
         ? String(index + 1)
@@ -130,7 +144,7 @@ export function readChartRecords(records: unknown[], config: ChartConfig): Chart
     read.push({
       label,
       value: numeric,
-      date: readDate(record, config.dateField),
+      date: readDate(record, config.dateField, config.recordPrefix, config.recordsField),
     })
   }
 
@@ -138,10 +152,15 @@ export function readChartRecords(records: unknown[], config: ChartConfig): Chart
 }
 
 /** The date of a record, at midnight, or null. */
-function readDate(record: unknown, field: string): number | null {
+function readDate(
+  record: unknown,
+  field: string,
+  recordPrefix = '',
+  recordsField = '',
+): number | null {
   if (!field) return null
 
-  const raw = getAtPath(record, field)
+  const raw = getAtPathScoped(record, field, recordPrefix, recordsField)
   if (raw === undefined || raw === null || raw === '') return null
 
   let date: Date

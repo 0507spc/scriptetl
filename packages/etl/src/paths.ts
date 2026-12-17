@@ -41,6 +41,51 @@ export function getAtPath(source: unknown, path: string): unknown {
 }
 
 /**
+ * Read a field from a record, tolerating a source namespace and record list
+ * prefix.
+ *
+ * Text fields live under `source.field`, while the records a chart or table
+ * plots are the source's own list, so their fields sit at `field`. Older saved
+ * charts can also carry the source key and the array field (`source.items`)
+ * in front of a record's field. This tries the path as written first, then
+ * strips the namespace and record list prefix (or, as a last resort, the first
+ * segment) so all forms resolve.
+ */
+export function getAtPathScoped(
+  source: unknown,
+  path: string,
+  sourceKey = '',
+  recordsField = '',
+): unknown {
+  if (!path) return undefined
+
+  const direct = getAtPath(source, path)
+  if (direct !== undefined) return direct
+
+  let relative = path
+  if (sourceKey && relative.startsWith(`${sourceKey}.`)) {
+    relative = relative.slice(sourceKey.length + 1)
+    const inside = getAtPath(source, relative)
+    if (inside !== undefined) return inside
+  }
+
+  if (recordsField) {
+    let list = recordsField
+    if (sourceKey && list.startsWith(`${sourceKey}.`)) {
+      list = list.slice(sourceKey.length + 1)
+    }
+    if (list && relative.startsWith(`${list}.`)) {
+      const inside = getAtPath(source, relative.slice(list.length + 1))
+      if (inside !== undefined) return inside
+    }
+  }
+
+  const dot = relative.indexOf('.')
+  if (dot > 0) return getAtPath(source, relative.slice(dot + 1))
+  return undefined
+}
+
+/**
  * Write a value at a dotted path, returning a new structure.
  * Arrays are cloned along the path so the original object is never mutated.
  */

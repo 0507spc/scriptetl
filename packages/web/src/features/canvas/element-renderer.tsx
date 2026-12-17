@@ -1,4 +1,4 @@
-import type { ElementNode, FieldNode } from '@scriptetl/shared'
+import type { ChartElement, ElementNode, FieldNode, TableElement } from '@scriptetl/shared'
 
 import { ChartPreview } from '../charts/ChartPreview'
 import { TablePreview } from '../tables/TablePreview'
@@ -12,6 +12,7 @@ export function renderNode(
   values: Record<string, string>,
   fields: FieldNode[],
   records: unknown[] = [],
+  recordsFor?: (node: ChartElement | TableElement) => unknown[],
 ): React.ReactNode {
   switch (node.type) {
     case 'text': {
@@ -27,10 +28,10 @@ export function renderNode(
       return <CanvasImage node={node} values={values} />
 
     case 'chart':
-      return <ChartPreview element={node} records={records} />
+      return <ChartPreview element={node} records={recordsFor ? recordsFor(node) : records} />
 
     case 'table':
-      return <TablePreview element={node} records={records} />
+      return <TablePreview element={node} records={recordsFor ? recordsFor(node) : records} />
 
     case 'spacer':
       return <div className="canvas-spacer" style={spacerStyle(node)} />
@@ -43,7 +44,7 @@ export function renderNode(
         <div className="canvas-container" style={containerStyle(node)}>
           {node.children.map((child) => (
             <div key={child.id} className="canvas-container__child">
-              {renderNode(child, values, fields)}
+              {renderNode(child, values, fields, records, recordsFor)}
             </div>
           ))}
         </div>

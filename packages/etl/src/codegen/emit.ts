@@ -280,13 +280,19 @@ function emitChart(
     cornerRadius: node.style.cornerRadius,
     thickness: node.style.thickness,
     showValue: node.style.showValue,
+    recordPrefix: node.recordsSource,
+    recordsField: node.recordsField,
   })
 
   // The chart plots one source's list of records, unless a field holds the
-  // list instead.
-  const source = sources.find((item) => item.key === node.recordsSource)
+  // list instead. An empty source key means the first source.
+  const source = node.recordsSource
+    ? sources.find((item) => item.key === node.recordsSource)
+    : sources[0]
   const records = node.recordsField
-    ? `pick(record, ${JSON.stringify(node.recordsField)}) || []`
+    ? source
+      ? `pickRecordList(record[${JSON.stringify(source.key)}], ${JSON.stringify(source.key)}, ${JSON.stringify(node.recordsField)})`
+      : '[]'
     : source
       ? `records_${source.key.replace(/[^a-zA-Z0-9_]/g, '_')}`
       : '[]'
@@ -316,6 +322,7 @@ function emitTable(
     columns: node.columns,
     rowCount: node.rowCount,
     style: node.style,
+    recordsSource: node.recordsSource,
   })
 
   // The table shows one source's records.

@@ -11,7 +11,7 @@ services:
       - '${PORT:-4000}:4000'
     environment:
       # Change this before exposing the app to the internet.
-      JWT_SECRET: '${JWT_SECRET:-change-this-value-before-prod}'
+      JWT_SECRET: '${JWT_SECRET:-another-change-here-in-prod}'
       # The app is served from the same origin as the API, so CORS only
       # matters if you put it behind a separate front end.
       WEB_ORIGIN: '${WEB_ORIGIN:-*}'

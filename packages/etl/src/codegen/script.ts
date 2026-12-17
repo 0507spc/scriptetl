@@ -323,7 +323,7 @@ function remoteLoader(source: SourceConfig): string {
       break
     case 'file':
       lines.push('  const text = unwrapResponse(await request.loadString())')
-      lines.push('  return primaryRecord(JSON.parse(text))')
+      lines.push('  return JSON.parse(text)')
       break
   }
 
@@ -348,7 +348,7 @@ function localFileLoader(source: SourceConfig): string {
 
   switch (kind) {
     case 'json':
-      lines.push('  return primaryRecord(JSON.parse(text))')
+      lines.push('  return JSON.parse(text)')
       break
     case 'csv':
       lines.push(csvToRecordsCall(source))
@@ -425,7 +425,7 @@ function mainFunction(
 
   for (const source of chartSources) {
     const key = JSON.stringify(source.key)
-    const list = `sources[${key}]`
+    const list = `toRecordList(sources[${key}])`
     const withTransforms =
       source.transforms.length > 0
         ? `${list}.map((item) => applyTransforms(item, TRANSFORMS[${key}]))`

@@ -10,7 +10,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { FieldNode } from '@scriptetl/shared'
 
 import { FieldPathPicker } from '../src/features/fields/FieldPathPicker'
-import { fieldOptions, imageFieldOptions } from '../src/features/fields/field-options'
+import {
+  fieldOptions,
+  imageFieldOptions,
+  recordFieldOptions,
+} from '../src/features/fields/field-options'
 
 const FIELDS: FieldNode[] = [
   {
@@ -52,6 +56,49 @@ describe('the field options', () => {
 
   it('offers only the image fields when asked', () => {
     expect(imageFieldOptions(FIELDS).map((option) => option.value)).toEqual(['user.headshot_url'])
+  })
+
+  it('offers fields relative to the chosen list of records', () => {
+    const namespaced: FieldNode[] = [
+      {
+        path: 'arc',
+        label: 'Arc',
+        kind: 'object',
+        type: 'object',
+        sample: 'Object(1)',
+        children: [
+          {
+            path: 'arc.data',
+            label: 'Data',
+            kind: 'array',
+            type: 'array',
+            sample: 'Array(2)',
+            children: [
+              {
+                path: 'arc.data.summary',
+                label: 'Summary',
+                kind: 'object',
+                type: 'object',
+                sample: 'Object(1)',
+                children: [
+                  {
+                    path: 'arc.data.summary.success',
+                    label: 'Success',
+                    kind: 'number',
+                    type: 'number',
+                    sample: '1',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ]
+
+    expect(
+      recordFieldOptions(namespaced, 'arc', 'data').map((option) => option.value),
+    ).toEqual(['summary.success'])
   })
 })
 

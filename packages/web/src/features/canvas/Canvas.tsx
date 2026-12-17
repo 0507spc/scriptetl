@@ -1,3 +1,4 @@
+import type { ChartElement, TableElement } from '@scriptetl/shared'
 import { walkElements, type ElementNode, type FieldNode } from '@scriptetl/shared'
 import { Fragment, useMemo } from 'react'
 
@@ -19,6 +20,8 @@ export interface CanvasProps {
   onMoveBy?: (id: string, delta: number) => void
   /** The list of records a chart plots. */
   records?: unknown[]
+  /** Pick the records for each chart or table. */
+  recordsFor?: (node: ChartElement | TableElement) => unknown[]
   /** Add an element inside a container. */
   onAddChild?: (containerId: string, action: PaletteAction) => void
 }
@@ -40,6 +43,7 @@ export function Canvas({
   onBackgroundClick,
   onMoveBy,
   records = [],
+  recordsFor,
   onAddChild,
 }: CanvasProps) {
   // A flat, depth-first list of the elements, used for keyboard navigation.
@@ -105,6 +109,7 @@ export function Canvas({
         onDuplicate={onDuplicate}
         onMoveBy={onMoveBy}
         records={records}
+        recordsFor={recordsFor}
         onAddChild={onAddChild}
       />
     </div>
@@ -123,6 +128,7 @@ interface StackProps {
   onDuplicate: (id: string) => void
   onMoveBy?: (id: string, delta: number) => void
   records?: unknown[]
+  recordsFor?: (node: ChartElement | TableElement) => unknown[]
   onAddChild?: (containerId: string, action: PaletteAction) => void
 }
 
@@ -138,6 +144,7 @@ function Stack({
   onDuplicate,
   onMoveBy,
   records = [],
+  recordsFor,
   onAddChild,
 }: StackProps) {
   return (
@@ -155,6 +162,7 @@ function Stack({
             onDuplicate={onDuplicate}
             onMoveBy={onMoveBy}
             records={records}
+            recordsFor={recordsFor}
             onAddChild={onAddChild}
           >
             {node.type === 'container' ? (
@@ -170,6 +178,7 @@ function Stack({
                 onDuplicate={onDuplicate}
                 onMoveBy={onMoveBy}
                 records={records}
+                recordsFor={recordsFor}
                 onAddChild={onAddChild}
               />
             ) : undefined}

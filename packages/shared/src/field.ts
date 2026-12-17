@@ -55,6 +55,8 @@ export interface SourceResultMeta {
   url?: string
   status?: number
   contentType?: string
+  /** True when the fetch proxy answered from its cache. */
+  fromCache?: boolean
   fetchedAt: string
   /** Non-fatal problems encountered while parsing. */
   warnings: string[]
